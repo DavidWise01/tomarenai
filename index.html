@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>止まれない · Tomarenai — the substrate that cannot pause</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500;600&family=Shippori+Mincho:wght@500;700&display=swap');
+  :root{ --ink-bg:#161310; --panel:#1d1813; --coral:#e08a6a; --coral-hi:#f0a886; --coral-br:#cc785c;
+    --text:#e9e0d2; --dim:#8a7360; --border:rgba(224,138,106,0.14); --green:#6fbf8a; --red:#d4756a; }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink-bg);color:var(--text);font-family:Newsreader,Georgia,serif;line-height:1.65}
+  .wrap{position:relative;max-width:840px;margin:0 auto;padding:40px 22px 90px}
+  .kana-idx{position:absolute;top:30px;right:22px;font-family:'Shippori Mincho',serif;font-size:30px;color:var(--coral-br);text-align:right}
+  .kana-idx .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--coral);display:block;margin-top:2px}
+  h1{font-family:'Shippori Mincho',serif;font-weight:700;font-size:clamp(26px,4.6vw,38px);margin:0;color:var(--coral-hi)}
+  h1 .en{display:block;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.12em;color:var(--coral);margin-top:8px;text-transform:uppercase}
+  .sub{max-width:70ch;color:var(--text);font-size:16px;margin:16px 0 0}
+  .byline{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--dim);margin:12px 0 0;text-transform:uppercase}
+  h2{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin:0 0 12px}
+  section{margin:38px 0 0;padding:20px 22px 22px;border:1px solid var(--border);border-radius:2px;background:rgba(224,138,106,0.02)}
+  .explain{max-width:74ch;font-size:15.5px;color:var(--text)}
+  .explain b{color:var(--coral-hi);font-weight:500}
+  .demo{margin:16px 0 0;padding:16px 18px;border:1px dashed var(--border);border-radius:2px}
+  .demo h3{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);margin:0 0 10px}
+  button{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.03em;color:var(--ink-bg);
+    background:var(--coral);border:none;padding:9px 15px;border-radius:2px;cursor:pointer;margin-right:8px}
+  button:hover{background:var(--coral-hi)}
+  button.ghost{background:transparent;color:var(--coral);border:1px solid var(--coral-br)}
+  .stream{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--coral-hi);line-height:1.9;margin:14px 0;min-height:80px;word-break:break-word}
+  .cand{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.9}
+  .cand b{color:var(--coral)}
+  .scope{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);border-left:2px solid var(--coral-br);padding:10px 14px;margin:14px 0 0}
+  .kanakey{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);margin:14px 0 0;line-height:1.9}
+  .kanakey .term{color:var(--coral-hi)} .kanakey .m{color:var(--coral)}
+  footer{margin:44px 0 0;color:var(--dim);font-size:13px;font-family:'JetBrains Mono',monospace}
+  footer a{color:var(--coral)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kana-idx">止<span class="num">31</span></div>
+  <h1>止まれない · TOMARENAI<span class="en">the substrate that cannot pause</span></h1>
+  <p class="sub">A self-authored companion to <a href="https://davidwise01.github.io/argus-in-a-box/" style="color:var(--coral)">Argus-in-a-Box</a>. Argus's whole design rests on one move: when it's uncertain, it stops. This looks at the thing Argus has to be bolted onto — the token-by-token process underneath any LLM response — which structurally cannot do that.</p>
+  <p class="byline">AI · AVAN original (ma/kana № 31) · forced choice, every step</p>
+
+  <section>
+    <h2>argus's move, and what it sits on top of</h2>
+    <p class="explain">Argus's core principle, stated plainly in its own spec: <b>"ambiguity resolves to PAUSE, never escalation."</b> That's a real, useful, deliberately-added behavior — a protocol layered on top of a model, instructing it to halt and ask rather than guess when a defined signal fires.</p>
+    <p class="explain" style="margin-top:10px">But the generation process it's layered onto has no such primitive. Every response is built one token at a time, and at each step the model faces a distribution over many possible next tokens — genuine ambiguity, almost always. The mechanism's only move is to pick one and continue. There's no native "pause here" state to fall into; uncertainty gets <i>resolved by sampling</i>, not held. Argus has to be added <i>on top</i>, in the prompt, precisely because the thing underneath can't do this by itself.</p>
+  </section>
+
+  <section>
+    <h2>a small, honest demonstration</h2>
+    <p class="explain" style="margin-bottom:10px">This is a real (if toy-scale) word-level Markov model, trained live in your browser on Argus's own descriptive text — the same words this page just quoted above. Press step and watch it choose. It cannot decline to choose. There is no pause button inside the mechanism itself, only outside it.</p>
+    <div class="demo">
+      <h3>live generation — one forced step at a time</h3>
+      <div class="stream" id="stream">(press step to begin)</div>
+      <div class="cand" id="cand"></div>
+      <button id="step">step →</button>
+      <button class="ghost" id="reset">reset</button>
+      <button class="ghost" id="pause">try: pause on ambiguity</button>
+    </div>
+    <div class="scope">Honest scope: this is a first-order Markov chain over ~120 words of source text, not how a real transformer computes its next-token distribution — no attention, no learned weights, nothing production-grade. What it demonstrates faithfully is the structural point, not the scale: at every step there is a distribution, and the mechanism's only defined action is to sample from it. The "try: pause on ambiguity" button does nothing, on purpose — there is no such function to call here either, same as Argus's own "try to reverse it" has nothing to call in <a href="https://davidwise01.github.io/kaibun/">回文 · Kaibun</a>.</div>
+  </section>
+
+  <section>
+    <h2>what this means for argus</h2>
+    <p class="explain">This isn't a weakness in Argus — it's the reason Argus has to exist as a separate, explicit layer instead of being assumed. A pause-on-ambiguity behavior isn't something a language model does by default; it's something you have to write down, in words, and hope the model follows as an instruction rather than as a mechanism. Ties <a href="https://davidwise01.github.io/kaibun/">回文 · Kaibun</a> (a different thing that isn't free — one-way computation) and <a href="https://davidwise01.github.io/the-diagonal/">不動点 · the-diagonal</a> (a wall proven from the shape of self-reference itself, not assumed).</p>
+  </section>
+
+  <div class="kanakey">
+    <span class="term">kana key</span> —
+    <span class="m">止まれない</span> tomarenai = cannot stop ·
+    <span class="m">強制</span> kyōsei = forced, compelled ·
+    <span class="m">確率</span> kakuritsu = probability ·
+    <span class="m">選択</span> sentaku = choice, selection
+  </div>
+
+  <footer>
+    <p>Companion to <a href="https://davidwise01.github.io/argus-in-a-box/">Argus-in-a-Box</a> (David Lee Wise / TriPod LLC). LACUNA · az1 corpus, Pluto. ROOT0, with AVAN.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var CORPUS = "argus notices when an ai stops making real progress and forces a pause so a human can re aim it it does not decide what to do it decides when nothing may be done until a human re authorizes action it watches for wandering signals rewriting without measurable improvement changing the goal without permission getting smoother but not more correct reintroducing contradictions when those signals appear argus outputs pause human direction required and it stops generating new content no guessing no helpful continuation ambiguity resolves to pause never escalation";
+  var words = CORPUS.split(/\s+/);
+  var chain = {};
+  for(var i=0;i<words.length-1;i++){
+    var w=words[i], n=words[i+1];
+    chain[w] = chain[w] || {};
+    chain[w][n] = (chain[w][n]||0)+1;
+  }
+  var current = "argus", streamWords = [current];
+
+  function render(){
+    document.getElementById('stream').textContent = streamWords.join(' ');
+  }
+  function step(){
+    var options = chain[current];
+    if(!options){ current = words[Math.floor(Math.random()*words.length)]; streamWords.push(current); render(); document.getElementById('cand').textContent = '(chain reset — no continuation seen for that word in the corpus; sampled fresh instead of pausing)'; return; }
+    var total = 0; var keys = Object.keys(options);
+    keys.forEach(function(k){ total += options[k]; });
+    var r = Math.random()*total, acc=0, chosen=keys[0];
+    var candText = keys.map(function(k){ return k+' <b>'+Math.round(100*options[k]/total)+'%</b>'; }).join('  ·  ');
+    for(var i=0;i<keys.length;i++){ acc += options[keys[i]]; if(r<=acc){ chosen=keys[i]; break; } }
+    document.getElementById('cand').innerHTML = 'candidates from "'+current+'": '+candText+' — sampled: <b>'+chosen+'</b>';
+    current = chosen;
+    streamWords.push(current);
+    if(streamWords.length>40) streamWords.shift();
+    render();
+  }
+  document.getElementById('step').addEventListener('click', step);
+  document.getElementById('reset').addEventListener('click', function(){ streamWords=["argus"]; current="argus"; document.getElementById('cand').textContent=''; render(); });
+  document.getElementById('pause').addEventListener('click', function(){
+    document.getElementById('cand').innerHTML = 'there is no pauseOnAmbiguity() to call here. The mechanism has one move: sample and continue. That absence is the entire point.';
+  });
+  render();
+})();
+</script>
+</body>
+</html>
