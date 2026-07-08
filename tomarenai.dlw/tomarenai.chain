@@ -4,6 +4,6 @@ slug  : tomarenai
 seal  : 3c5373e5e163982e5ef9281bf4bca5b2914e52e541418e1bf8c868d5d0e00b6e
 prev  : 0ed97bd25de72058c6414c451e22597f693be64327e49389898942a03b07152b
 link  : 1791d760d0e0a554db54a0cea54e910711f9bbc834be850509e029c1d218dc41
-head  : 3447d3a0533aaf1e29a8bdc67a9774884fb3ae9dbc8a17064b7a008ca3c4ec90
+head  : 13f9ace173ef2e60af38912ba329b4afcb5a38b84a0e4495e8d30327f8c99cc2
 
 — the tether: link = sha256(index|slug|seal|prev). the chain head commits to the whole corpus.
